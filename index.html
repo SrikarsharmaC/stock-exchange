@@ -2,7 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Stock Exchange</title>
 <meta name="claude:search" content="Stock Exchange is a 3D share-trading board game for 2 to 6 players, in the style of the classic Indian stock exchange board game. Play alone against bots or online with a room code. A lit six-sided green table with company trays and coloured counters, a fanned hand of ten information cards, a live market strip, Chairman and Director chips, rights issue, debenture and share suspended cards.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Share-trading board game for 2 to 6 players. Play solo or with friends using a room code.">
+<meta name="theme-color" content="#0b3d24"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Stock Exchange">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>window.CB_APP=1;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Caveat:wght@600&display=swap">
 <style>
 /* One fixed night-room palette: the lit green table is the only bright thing, panels stay quiet */
@@ -56,6 +60,7 @@ dialog::backdrop{background:#030806b8;backdrop-filter:blur(3px)}dialog ul{margin
   <button class="cta big" id="resume" data-a="resume" hidden></button>
   <button class="cta big" data-a="open" data-v="dsolo"><span>Play solo<small>Against 1 to 5 bots</small></span></button>
   <div class="two"><button class="big" data-a="open" data-v="dhost"><span>Create room<small>Up to 6 friends</small></span></button><button class="big" data-a="open" data-v="djoin"><span>Join room<small>With a code</small></span></button></div>
+  <button class="big" id="inst" data-a="install" hidden><span>Install the app<small>Its own icon, full screen</small></span></button>
   <div class="two"><button data-a="open" data-v="dset">House rules</button><button data-a="open" data-v="dlg">How to play</button></div>
   <p id="msg" class="dn" role="status"></p>
 </div><div id="hfree"></div></main>
@@ -84,6 +89,7 @@ dialog::backdrop{background:#030806b8;backdrop-filter:blur(3px)}dialog ul{margin
 <h3>Chairman and Director</h3><ul><li><b>Chairman:</b> first to hold 1,00,000 shares. The worst card for that company, from anyone's hand, is thrown out.</li><li><b>Director:</b> largest holder with 50,000 or more, when there is no Chairman. The worst card for that company in their own hand is thrown out.</li></ul>
 <h3>Insolvent</h3><p>A company at ₹0 cannot be bought or sold until its price rises again. Each company has 2,00,000 shares.</p>
 <h3>Market events</h3><p>From the second period, one piece of breaking news changes that period for everyone: a company's cards count double, a ₹5 dividend is paid on each share, a company cannot be traded, only two deals are allowed, or every price gets +5. Turn events off in House rules to play the classic game.</p><h3>Counters on the table</h3><p>Gold 50,000. Red 10,000. Blue 5,000. Green 1,000. The red oval marks a Chairman.</p></dialog>
+<dialog id="dinst"><div class="v"><div class="r sb"><h2>Install the app</h2><button class="x" data-a="close" aria-label="Close">×</button></div><div id="instb"></div></div></dialog>
 <dialog id="info" style="width:min(560px,calc(100% - 24px))"><div class="v"><div class="r sb"><h2>The table</h2><button class="x" data-a="close" aria-label="Close">×</button></div><div class="seg" id="itabs"><button data-a="itab" data-v="0" aria-pressed="true">Standings</button><button data-a="itab" data-v="1" aria-pressed="false">Deals</button><button data-a="itab" data-v="2" aria-pressed="false">Prices</button><button data-a="itab" data-v="3" aria-pressed="false">Goals</button></div><div id="infob"></div><div class="r"><button style="flex:1" data-a="open" data-v="dlg">Rules</button><button style="flex:1" data-a="mute" id="mute">Sound on</button><button style="flex:1" data-a="tune" id="tune">Music on</button><button style="flex:1" data-a="leave">Leave</button></div></div></dialog>
 
 <style>
@@ -136,6 +142,7 @@ dialog::backdrop{background:#030806b8;backdrop-filter:blur(3px)}dialog ul{margin
 .hf{position:absolute;left:50%;top:-6px;font:700 24px/1 var(--cf);color:#8dffbe;text-shadow:0 2px 8px #000;pointer-events:none;white-space:nowrap;animation:hf 1.5s both}.hf.d{color:#ffa3ae}@keyframes hf{0%{transform:translate(-50%,10px);opacity:0}20%{opacity:1}100%{transform:translate(-50%,-44px);opacity:0}}
 .hp{position:absolute;left:4px;top:-8px;pointer-events:none;animation:hk .6s both cubic-bezier(.5,0,.8,.6)}.hp.d{animation:hk .6s both reverse}@keyframes hk{0%{transform:translateY(-74px) rotate(-30deg);opacity:0}25%{opacity:1}85%{opacity:1}100%{transform:none;opacity:0}}
 @media(max-width:699px){#hold{gap:5px}.hc{grid-template-columns:auto 1fr;padding:3px 5px 3px 4px;gap:0 4px;border-radius:18px}.hc .ck{width:22px;height:22px;grid-row:auto}.hc b{font-size:18px}.hc small{display:none}.hf{font-size:20px}}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}#game{padding:var(--sat) env(safe-area-inset-right,0px) var(--sab) env(safe-area-inset-left,0px)}#home{padding-top:var(--sat);padding-bottom:var(--sab)}#lobbyin{margin-bottom:var(--sab)}@media(max-width:899px){#pan{padding-bottom:calc(18px + var(--sab))!important}#stage,#says{margin-top:var(--sat)}}body{overscroll-behavior:none;-webkit-touch-callout:none}button{touch-action:manipulation}
 #tip{position:fixed;z-index:8;left:50%;bottom:calc(var(--tb,200px));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));background:#fffdf3;color:#17261d;border-radius:18px;padding:16px 18px;box-shadow:0 24px 60px #000c;display:grid;gap:10px}#tip button{background:#17261d;color:#fff;justify-self:end}.st.off{opacity:.5}
 #mine{grid-column:1;padding:0 12px 14px;display:grid;gap:4px;justify-items:center}
 #me{display:flex;gap:22px;align-items:baseline;background:#062a18e0;border-radius:30px;padding:6px 20px;font-size:14px;color:var(--mut);z-index:2}#me b{font:700 23px/1 var(--cf);color:var(--ink);margin-left:5px}
@@ -561,7 +568,7 @@ const TIPS=['These ten cards are your secret news. Green pushes a price up when 
 function tips(){if(tip<0||tip>=TIPS.length){$('tip').hidden=true;return}$('tip').style.setProperty('--tb',($('mine').offsetHeight+($('dock').offsetHeight||0)+8)+'px');$('tip').hidden=false;put('tip',`<p>${TIPS[tip]}</p><button data-a="tip">${tip<2?'Next':'Start trading'}</button>`)}
 const memo={};function put(id,h){if(memo[id]!==h){memo[id]=h;$(id).innerHTML=h;return true}}
 const wealth=(P,i)=>P.pl[i].cash+P.pl[i].h.reduce((x,q,c)=>x+q*P.price[c],0);
-let open=false,itab=0,myT=false;const wide=()=>innerWidth>=900;
+let asked=null,open=false,itab=0,myT=false;const wide=()=>innerWidth>=900;
 const DEMO={code:'demo',ph:'demo',cfg:{names:DEF.names,periods:5},pl:[[36000,0,12000,0,0,17000],[0,66000,0,0,21000,0],[0,0,43000,0,0,26000],[12000,0,0,31000,0,0],[0,0,0,11000,100000,0],[22000,0,0,0,0,54000]].map(h=>({n:'',h})),ch:[-1,-1,-1,-1,4,-1],dr:[-1,1,-1,-1,-1,5]};
 function homeBoard(){V3.spin=true;V3.set(DEMO,0,'hfree');$('seats').innerHTML='';memo.seats=''}
 window.placeSeats=()=>{if(!V||!V3.ok)return;const P=V.P,n=P.pl.length;document.querySelectorAll('.st').forEach(e=>{const i=+e.dataset.i,k=V3.map[(i-V.me+n)%n],[x,y]=V3.at(k,0,k%3?(innerWidth<900?352:398):innerWidth<900?298:318,.1),w=e.offsetWidth/2+6,R=P.ph==='lobby'?(wide()?$('lfree').offsetWidth:innerWidth):wide()?innerWidth-348:innerWidth;e.style.left=Math.max(w,Math.min(R-w,k%3&&innerWidth<700?(k<3?0:R):x))+'px';e.style.top=(k%3&&innerWidth<700?k===1||k===5?V3.at(0,0,250)[1]-10:V3.at(3,0,250)[1]+8:y)+'px'})};
@@ -655,7 +662,8 @@ const A={open(d){shut();$(d.v).showModal()},close(d,b){b.closest('dialog').close
   resume(){const s=LS.get('save');if(!s)return;if(s.net)return net(()=>openHost(s.code,s.seats,s.cfg,s.G));H={cfg:s.cfg,seats:s.seats,G:s.G,k:-1,kt:Date.now(),net:null};hostSync()},
   start(){dealt=0;startGame()},again(){dealt=0;goals=null;$('me').innerHTML=$('hold').innerHTML='';lastCh='';startGame()},bot(){addBot(+$('lvl').value);hostSync()},kick(d){H.seats.splice(+d.v,1);hostSync()},
   copy(d){navigator.clipboard.writeText(d.v).then(()=>$('lmsg').textContent='Invite link copied.',()=>$('lmsg').textContent='Could not copy. Share the room code instead.')},
-  leave(){shut();quit()},tip(){tip++;if(tip>=TIPS.length)LS.set('tut',1);tips()},
+  leave(){shut();quit()},async install(){if(asked){const a=asked;asked=null;a.prompt();const c=await a.userChoice;if(c.outcome==='accepted')$('inst').hidden=true;return}
+   const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),sam=/SamsungBrowser/.test(u),and=/Android/.test(u);$('instb').innerHTML='<ol style="margin:0;padding-left:22px;display:grid;gap:10px">'+(ios?['Open this page in <b>Safari</b>, not inside WhatsApp.','Tap the <b>Share</b> button, a square with an arrow pointing up.','Scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.']:sam?['Tap the browser <b>menu</b> (three lines).','Tap <b>Add page to</b> or <b>Add to</b>, then <b>Home screen</b>.']:and?['Open this page in <b>Chrome</b>, not inside WhatsApp.','Tap the <b>three dots</b> at the top right.','Tap <b>Add to Home screen</b> or <b>Install app</b>.']:['Open this page in <b>Chrome</b> or <b>Edge</b>.','Click the <b>install icon</b> at the right end of the address bar.']).map(t=>'<li>'+t+'</li>').join('')+'</ol>';$('dinst').showModal()},tip(){tip++;if(tip>=TIPS.length)LS.set('tut',1);tips()},
   says(){const e=$('says');e.hidden=!e.hidden;put('says',SAY.map((t,i)=>`<button data-a="say" data-v="${i}">${t}</button>`).join(''))},
   say(d){$('says').hidden=true;const x=+d.v;if(H){H.say=[0,x,Date.now()];hostSync()}else if(N){N.e=[x,Date.now()];N.push()}},info(){$('info').showModal();render()},itab(d){itab=+d.v;document.querySelectorAll('#itabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));render()},tune(){music=!music;LS.set('music',music);$('tune').textContent=music?'Music on':'Music off'},mute(){muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on'},
   trade(){sel.x=null;open=true;render()},shut(){open=false;render()},co(d){sel.c=+d.c;sel.q=0;sel.x=null;open=true;render()},rco(d){sel.c=+d.c;sel.q=0;render()},card(d){sel.x=d.x;sel.q=0;open=true;render()},uncard(){sel.x=null;sel.q=0;render()},side(d){sel.side=d.v;sel.q=0;render()},
@@ -669,7 +677,10 @@ $('code').addEventListener('keydown',e=>{if(e.key==='Enter')A.join()});addEventL
 $('cos').innerHTML=DEF.names.map((n,i)=>`<div class="co"><input id="cn${i}" maxlength="18" aria-label="Company ${i+1} name" value="${n}"><input id="cp${i}" type="number" min="5" max="200" step="5" aria-label="Company ${i+1} opening price" value="${DEF.open[i]}"></div>`).join('');
 const OLD=['Himveda Pharma','Dhanvi Bank','Garuda Motors','Samudra Oil','Meru Industries','Tarang Infotech'],fr=a=>a.map(n=>OLD.includes(n)?DEF.names[OLD.indexOf(n)]:n);
 const pf=LS.get('prefs');if(pf){document.querySelectorAll('.nm').forEach(i=>i.value=pf.name||'');$('bnames').value=pf.bn||'';setVal('nbots',pf.nb);setVal('lvl',pf.lvl);for(const k of['cash','periods','cur','timer','events'])if(pf.cfg[k]!=null&&!(k==='periods'&&pf.v!==2))setVal(k,pf.cfg[k]);fr(pf.cfg.names).forEach((n,i)=>$('cn'+i).value=n);pf.cfg.open.forEach((n,i)=>$('cp'+i).value=n)}
-music=LS.get('music')??true;$('tune').textContent=music?'Music on':'Music off';faceRow();V3.init();home();const hs=location.hash.slice(1).toUpperCase();if(/^[A-Z]{5}$/.test(hs)){$('code').value=hs;$('djoin').showModal()}
+music=LS.get('music')??true;$('tune').textContent=music?'Music on':'Music off';faceRow();V3.init();home();
+  if(window.CB_APP&&!matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches&&!navigator.standalone){$('inst').hidden=false;addEventListener('beforeinstallprompt',e=>{e.preventDefault();asked=e});addEventListener('appinstalled',()=>$('inst').hidden=true)}
+  /* coming back to the app: keep the screen awake again and catch up at once */
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if((H&&H.net)||N)wake();if(H&&H.net)hostSync();if(N&&N.push)N.push()});const hs=location.hash.slice(1).toUpperCase();if(/^[A-Z]{5}$/.test(hs)){$('code').value=hs;$('djoin').showModal()}
 document.fonts&&Promise.all([document.fonts.load('700 20px "Barlow Condensed"'),document.fonts.load('600 40px Caveat')]).then(()=>{V3.pk=V3.pdk='';V?render():homeBoard()}).catch(()=>{});
 }
 </script>

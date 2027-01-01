@@ -1,0 +1,7 @@
+/* Newest game when online, saved copy when not */
+const C='stock-exchange-v1',CORE=['./','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'],LIB=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'],HOSTS=['cdnjs.cloudflare.com','fonts.googleapis.com','fonts.gstatic.com'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(async c=>{await c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})));await Promise.allSettled(LIB.map(async u=>c.put(u,await fetch(u,{mode:'no-cors'}))))}))});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('stock-exchange-')&&k!==C)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url),own=u.origin===location.origin;if(r.method!=='GET')return;
+ if(r.mode==='navigate'&&own){e.respondWith((async()=>{const c=await caches.open(C);try{const t=new AbortController,id=setTimeout(()=>t.abort(),6000),a=await fetch('./',{cache:'no-cache',signal:t.signal});clearTimeout(id);if(a.ok)await c.put('./',a.clone());return a}catch{return(await c.match('./'))||Response.error()}})());return}
+ if(own||HOSTS.includes(u.hostname))e.respondWith((async()=>{const c=await caches.open(C),h=await c.match(r);if(h)return h;const a=await fetch(r);if(a.ok||a.type==='opaque')await c.put(r,a.clone());return a})())});
